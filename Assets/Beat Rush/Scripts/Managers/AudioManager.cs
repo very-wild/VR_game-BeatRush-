@@ -13,33 +13,58 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip hitSound;
     [SerializeField] private AudioClip missSound;
 
+    public double MusicStartDspTime { get; private set; }
+
     private void Awake()
     {
         if (Instance == null)
+        {
             Instance = this;
+        }
         else
+        {
             Destroy(gameObject);
+        }
     }
 
     public void PlayMusic()
     {
+        if (musicSource == null || backgroundMusic == null)
+        {
+            Debug.LogWarning("AudioManager: Musikquelle oder Musikclip fehlt.");
+            return;
+        }
+
+        musicSource.Stop();
         musicSource.clip = backgroundMusic;
         musicSource.loop = true;
-        musicSource.Play();
+
+        // Kleiner Vorlauf für eine präzise geplante Wiedergabe
+        MusicStartDspTime = AudioSettings.dspTime + 0.1;
+        musicSource.PlayScheduled(MusicStartDspTime);
     }
 
     public void StopMusic()
     {
-        musicSource.Stop();
+        if (musicSource != null)
+        {
+            musicSource.Stop();
+        }
     }
 
     public void PlayHit()
     {
-        sfxSource.PlayOneShot(hitSound);
+        if (sfxSource != null && hitSound != null)
+        {
+            sfxSource.PlayOneShot(hitSound);
+        }
     }
 
     public void PlayMiss()
     {
-        sfxSource.PlayOneShot(missSound);
+        if (sfxSource != null && missSound != null)
+        {
+            sfxSource.PlayOneShot(missSound);
+        }
     }
 }

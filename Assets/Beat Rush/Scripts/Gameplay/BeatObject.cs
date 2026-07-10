@@ -10,6 +10,7 @@ public class BeatObject : MonoBehaviour
     private Vector3 targetPosition;
     private bool initialized;
     private BeatType beatType;
+    public float Speed => speed;
 
     public void Initialize(Vector3 target)
     {
