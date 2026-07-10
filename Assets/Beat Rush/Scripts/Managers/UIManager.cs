@@ -6,32 +6,63 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance;
 
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private TMP_Text missText;
     [SerializeField] private TMP_Text gameOverText;
+    [SerializeField] private TMP_Text restartText;
 
     private void Awake()
     {
         if (Instance == null)
+        {
             Instance = this;
+        }
         else
+        {
             Destroy(gameObject);
-            
-        gameOverText.gameObject.SetActive(false);
+        }
+    }
+
+    private void Start()
+    {
+        HideGameOver();
     }
 
     public void UpdateUI(int score, int misses)
     {
-        scoreText.text =
-            $"Score: {score}\nMisses: {misses}";
+        if (scoreText != null)
+        {
+            scoreText.text = $"Score: {score}";
+        }
+
+        if (missText != null)
+        {
+            missText.text = $"Misses: {misses}";
+        }
     }
 
     public void ShowGameOver()
     {
-        gameOverText.gameObject.SetActive(true);
+        if (gameOverText != null)
+        {
+            gameOverText.gameObject.SetActive(true);
+        }
+
+        if (restartText != null)
+        {
+            restartText.gameObject.SetActive(true);
+        }
     }
 
     public void HideGameOver()
     {
-        gameOverText.gameObject.SetActive(false);
-    }
+        if (gameOverText != null)
+        {
+            gameOverText.gameObject.SetActive(false);
+        }
 
+        if (restartText != null)
+        {
+            restartText.gameObject.SetActive(false);
+        }
+    }
 }
