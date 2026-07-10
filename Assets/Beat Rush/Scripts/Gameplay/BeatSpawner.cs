@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Networking;
+using System.Collections;
 
 public class BeatSpawner : MonoBehaviour
 {
@@ -9,15 +11,24 @@ public class BeatSpawner : MonoBehaviour
     [Header("Beat Synchronisation")]
     [SerializeField] private float bpm = 120f;
     [SerializeField] private int beatsPerSpawn = 2;
-
-    [Tooltip("Verschiebt das Beat-Raster innerhalb der Musik.")]
     [SerializeField] private float beatOffsetSeconds = 0f;
 
     [Header("Spawn")]
     [SerializeField] private float spawnDistance = 5f;
     [SerializeField] private float targetDistance = 0.4f;
-    [SerializeField] private float laneDistance = 1f;
-    [SerializeField] private float verticalOffset = -0.15f;
+
+    [Header("Grid")]
+    [SerializeField] private int columns = 4;
+    [SerializeField] private int rows = 4;
+    [SerializeField] private float cellWidth = 1f;
+    [SerializeField] private float cellHeight = 0.4f;
+    [SerializeField] private float gridBaseHeight = -0.15f;
+
+    [Header("Beatmap")]
+    [SerializeField] private string beatmapFile = "LevelInstructions/beatmap.json";
+
+    private Beatmap beatmap;
+    private int noteIndex;
 
     private double nextSpawnDspTime;
     private double synchronizedMusicStart = -1;
@@ -27,173 +38,212 @@ public class BeatSpawner : MonoBehaviour
     private void Start()
     {
         if (playerCamera == null && Camera.main != null)
-        {
             playerCamera = Camera.main.transform;
-        }
 
         CalculateTiming();
+        StartCoroutine(LoadBeatmap());
+    }
+
+    private IEnumerator LoadBeatmap()
+    {
+        string path = Application.streamingAssetsPath + "/" + beatmapFile;
+        if (!path.Contains("://"))
+            path = "file://" + path;
+
+        using (UnityWebRequest request = UnityWebRequest.Get(path))
+        {
+            yield return request.SendWebRequest();
+
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                Debug.LogError($"Beatmap konnte nicht geladen werden: {path} — {request.error}");
+                yield break;
+            }
+
+            beatmap = JsonUtility.FromJson<Beatmap>(request.downloadHandler.text);
+        }
+
+        if (beatmap?.notes == null || beatmap.notes.Length == 0)
+            Debug.LogError("Beatmap enthält keine Notes.");
     }
 
     private void Update()
     {
-        if (GameManager.Instance != null &&
-            !GameManager.Instance.IsPlaying)
-        {
+        if (beatmap?.notes == null || beatmap.notes.Length == 0)
             return;
-        }
+
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlaying)
+            return;
 
         if (AudioManager.Instance == null)
-        {
             return;
-        }
 
-        double musicStart =
-            AudioManager.Instance.MusicStartDspTime;
+        double musicStart = AudioManager.Instance.MusicStartDspTime;
 
-        // Wird beim ersten Start und nach jedem Restart neu ausgeführt
         if (musicStart != synchronizedMusicStart)
         {
             synchronizedMusicStart = musicStart;
+            noteIndex = 0;
             ScheduleFirstBeat();
         }
 
         while (AudioSettings.dspTime >= nextSpawnDspTime)
         {
-            SpawnBeat();
+            if (noteIndex >= beatmap.notes.Length)
+            {
+                if (!beatmap.loop) return;
+                noteIndex = 0;
+            }
+
+            SpawnNote(beatmap.notes[noteIndex]);
+            noteIndex++;
             nextSpawnDspTime += spawnInterval;
         }
     }
 
-    private void CalculateTiming()
+    private void SpawnNote(Note note)
     {
-        if (bpm <= 0f)
+        if (note.beats == null) return;
+
+        foreach (BeatCell cell in note.beats)
         {
-            bpm = 120f;
-        }
+            if (cell.col < 0 || cell.col >= columns || cell.row < 0 || cell.row >= rows)
+            {
+                Debug.LogWarning($"Zelle ({cell.col},{cell.row}) liegt außerhalb des Rasters.");
+                continue;
+            }
 
-        beatsPerSpawn = Mathf.Max(1, beatsPerSpawn);
-        spawnInterval = (60.0 / bpm) * beatsPerSpawn;
-
-        if (beatPrefab == null)
-        {
-            return;
-        }
-
-        BeatObject prefabBeat =
-            beatPrefab.GetComponent<BeatObject>();
-
-        if (prefabBeat == null || prefabBeat.Speed <= 0f)
-        {
-            Debug.LogError(
-                "BeatSpawner: BeatObject oder gültige Geschwindigkeit fehlt."
-            );
-            return;
-        }
-
-        float travelDistance =
-            Mathf.Abs(spawnDistance - targetDistance);
-
-        travelTime = travelDistance / prefabBeat.Speed;
-
-        Debug.Log(
-            $"Cube-Flugzeit: {travelTime:F2}s, " +
-            $"Spawn-Intervall: {spawnInterval:F2}s"
-        );
-    }
-
-    private void ScheduleFirstBeat()
-    {
-        double secondsPerBeat = 60.0 / bpm;
-
-        // Erster Beat, der weit genug in der Zukunft liegt,
-        // damit der Cube seine vollständige Flugzeit erhält
-        int firstBeatIndex =
-            Mathf.CeilToInt(
-                travelTime / (float)secondsPerBeat
-            );
-
-        double firstHitTime =
-            synchronizedMusicStart
-            + beatOffsetSeconds
-            + firstBeatIndex * secondsPerBeat;
-
-        nextSpawnDspTime =
-            firstHitTime - travelTime;
-
-        // Falls der berechnete Zeitpunkt bereits vorbei ist
-        while (nextSpawnDspTime < AudioSettings.dspTime)
-        {
-            nextSpawnDspTime += spawnInterval;
+            SpawnBeat(cell);
         }
     }
 
-    private void SpawnBeat()
+    private void SpawnBeat(BeatCell cell)
     {
         if (beatPrefab == null || playerCamera == null)
         {
-            Debug.LogError(
-                "BeatSpawner: Beat Prefab oder Player Camera fehlt."
-            );
+            Debug.LogError("BeatmapSpawner: Beat Prefab oder Player Camera fehlt.");
             return;
         }
-
-        int lane = Random.Range(-1, 2);
 
         Vector3 flatForward = playerCamera.forward;
         flatForward.y = 0f;
         flatForward.Normalize();
 
-        Vector3 flatRight =
-            Vector3.Cross(Vector3.up, flatForward).normalized;
+        Vector3 flatRight = Vector3.Cross(Vector3.up, flatForward).normalized;
 
-        float beatHeight =
-            playerCamera.position.y + verticalOffset;
+        // Raster um die Blickachse zentrieren
+        float lateral = (cell.col - (columns - 1) / 2f) * cellWidth;
+        float height  = playerCamera.position.y + gridBaseHeight
+                        + (cell.row - (rows - 1) / 2f) * cellHeight;
 
-        Vector3 spawnPosition =
-            playerCamera.position
-            + flatForward * spawnDistance
-            + flatRight * lane * laneDistance;
+        Vector3 spawnPosition = playerCamera.position
+                              + flatForward * spawnDistance
+                              + flatRight * lateral;
+        spawnPosition.y = height;
 
-        spawnPosition.y = beatHeight;
+        Vector3 targetPosition = playerCamera.position
+                               + flatForward * targetDistance
+                               + flatRight * lateral;
+        targetPosition.y = height;
 
-        Vector3 targetPosition =
-            playerCamera.position
-            + flatForward * targetDistance
-            + flatRight * lane * laneDistance;
+        GameObject spawnedBeat = Instantiate(beatPrefab, spawnPosition, Quaternion.identity);
 
-        targetPosition.y = beatHeight;
-
-        GameObject spawnedBeat = Instantiate(
-            beatPrefab,
-            spawnPosition,
-            Quaternion.identity
-        );
-
-        BeatObject beatObject =
-            spawnedBeat.GetComponent<BeatObject>();
-
+        BeatObject beatObject = spawnedBeat.GetComponent<BeatObject>();
         if (beatObject == null)
         {
-            Debug.LogError(
-                "Das Beat-Prefab besitzt keine BeatObject-Komponente."
-            );
-
+            Debug.LogError("Das Beat-Prefab besitzt keine BeatObject-Komponente.");
             Destroy(spawnedBeat);
             return;
         }
 
         beatObject.Initialize(targetPosition);
+        beatObject.SetBeatType(ParseBeatType(cell.type));
+    }
 
-        BeatType type =
-            Random.value < 0.5f
-                ? BeatType.Left
-                : BeatType.Right;
+    private BeatType ParseBeatType(string type)
+    {
+        // JsonUtility serialisiert Enums als Zahlen, daher Strings im JSON
+        if (string.Equals(type, "right", System.StringComparison.OrdinalIgnoreCase))
+            return BeatType.Right;
 
-        beatObject.SetBeatType(type);
+        if (!string.Equals(type, "left", System.StringComparison.OrdinalIgnoreCase))
+            Debug.LogWarning($"Unbekannter Beat-Typ '{type}' — verwende Left.");
+
+        return BeatType.Left;
+    }
+
+    private void CalculateTiming()
+    {
+        if (bpm <= 0f) bpm = 120f;
+        beatsPerSpawn = Mathf.Max(1, beatsPerSpawn);
+        spawnInterval = (60.0 / bpm) * beatsPerSpawn;
+
+        if (beatPrefab == null) return;
+
+        BeatObject prefabBeat = beatPrefab.GetComponent<BeatObject>();
+        if (prefabBeat == null || prefabBeat.Speed <= 0f)
+        {
+            Debug.LogError("BeatmapSpawner: BeatObject oder gültige Geschwindigkeit fehlt.");
+            return;
+        }
+
+        travelTime = Mathf.Abs(spawnDistance - targetDistance) / prefabBeat.Speed;
+    }
+
+    private void ScheduleFirstBeat()
+    {
+        double secondsPerBeat = 60.0 / bpm;
+        int firstBeatIndex = Mathf.CeilToInt(travelTime / (float)secondsPerBeat);
+
+        double firstHitTime = synchronizedMusicStart
+                            + beatOffsetSeconds
+                            + firstBeatIndex * secondsPerBeat;
+
+        nextSpawnDspTime = firstHitTime - travelTime;
+
+        while (nextSpawnDspTime < AudioSettings.dspTime)
+            nextSpawnDspTime += spawnInterval;
     }
 
     public void ResetSpawner()
     {
         synchronizedMusicStart = -1;
     }
+
+void OnDrawGizmos()
+    {
+        Transform cam = playerCamera;
+        if (cam == null && Camera.main != null)
+            cam = Camera.main.transform;
+        if (cam == null) return;
+
+        Vector3 flatForward = cam.forward;
+        flatForward.y = 0f;
+        flatForward.Normalize();
+        Vector3 flatRight = Vector3.Cross(Vector3.up, flatForward).normalized;
+
+        for (int col = 0; col < columns; col++)
+        {
+            for (int row = 0; row < rows; row++)
+            {
+                float lateral = (col - (columns - 1) / 2f) * cellWidth;
+                float height = cam.position.y + gridBaseHeight
+                             + (row - (rows - 1) / 2f) * cellHeight;
+
+                // target-plane position (where beats arrive)
+                Vector3 target = cam.position + flatForward * targetDistance + flatRight * lateral;
+                target.y = height;
+
+                Vector3 spawn = cam.position + flatForward * spawnDistance + flatRight * lateral;
+                spawn.y = height;
+
+                Gizmos.color = Color.cyan;
+                Gizmos.DrawWireCube(target, new Vector3(cellWidth * 0.9f, cellHeight * 0.9f, 0.05f));
+
+                Gizmos.color = new Color(1f, 1f, 0f, 0.3f);
+                Gizmos.DrawWireCube(spawn, new Vector3(cellWidth * 0.9f, cellHeight * 0.9f, 0.05f));
+            }
+        }
+    }
+
 }

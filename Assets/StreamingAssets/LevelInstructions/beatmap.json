@@ -1,0 +1,23 @@
+{
+  "loop": true,
+  "notes": [
+    { "beats": [ {"col": 1, "row": 0, "type": "left"} ] },
+    { "beats": [ {"col": 1, "row": 1, "type": "right"} ] },
+    { "beats": [ {"col": 1, "row": 2, "type": "left"} ] },
+    { "beats": [ {"col": 1, "row": 3, "type": "left"} ] },
+    { "beats": [ {"col": 2, "row": 0, "type": "right"} ] },
+    { "beats": [ {"col": 2, "row": 1, "type": "right"} ] },
+    { "beats": [ {"col": 2, "row": 2, "type": "right"} ] },
+    { "beats": [ {"col": 2, "row": 3, "type": "right"} ] },
+    { "beats": [ {"col": 0, "row": 0, "type": "left"} ] },
+    { "beats": [ {"col": 0, "row": 1, "type": "right"} ] },
+    { "beats": [ {"col": 0, "row": 2, "type": "left"} ] },
+    { "beats": [ {"col": 0, "row": 3, "type": "left"} ] },
+    { "beats": [ {"col": 3, "row": 0, "type": "right"} ] },
+    { "beats": [ {"col": 3, "row": 1, "type": "right"} ] },
+    { "beats": [ {"col": 3, "row": 2, "type": "right"} ] },
+    { "beats": [ {"col": 3, "row": 3, "type": "right"} ] },
+    { "beats": [ {"col": 0, "row": 0, "type": "left"}, {"col": 3, "row": 0, "type": "right"} ] },
+    { "beats": [ ] }
+  ]
+}

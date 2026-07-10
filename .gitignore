@@ -29,3 +29,5 @@ crashlytics-build.properties
 .vscode/
 *.slnx
 BeatRush_BurstDebugInformation_DoNotShip/
+*_BurstDebugInformation_DoNotShip/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
