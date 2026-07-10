@@ -4,11 +4,23 @@ public class BeatSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject beatPrefab;
+    [SerializeField] private Transform playerCamera;
 
     [Header("Spawn")]
     [SerializeField] private float spawnInterval = 2f;
+    [SerializeField] private float spawnDistance = 5f;
+    [SerializeField] private float laneDistance = 1f;
+    [SerializeField] private float verticalOffset = -0.15f;
 
     private float timer;
+
+    private void Start()
+    {
+        if (playerCamera == null && Camera.main != null)
+        {
+            playerCamera = Camera.main.transform;
+        }
+    }
 
     private void Update()
     {
@@ -23,25 +35,62 @@ public class BeatSpawner : MonoBehaviour
 
     private void SpawnBeat()
     {
-        Vector3 spawnPosition = transform.position;
-
-        int lane = Random.Range(0, 3);
-
-        switch (lane)
+        if (beatPrefab == null || playerCamera == null)
         {
-            case 0:
-                spawnPosition.x = -1f;
-                break;
-
-            case 1:
-                 spawnPosition.x = 0f;
-                 break;
-
-            case 2:
-                spawnPosition.x = 1f;
-                break;
+            Debug.LogError(
+                "BeatSpawner: Beat Prefab oder Player Camera fehlt."
+            );
+            return;
         }
 
-        Instantiate(beatPrefab, spawnPosition, Quaternion.identity);
+        int lane = Random.Range(-1, 2);
+
+        Vector3 flatForward = playerCamera.forward;
+        flatForward.y = 0f;
+        flatForward.Normalize();
+
+        Vector3 flatRight =
+            Vector3.Cross(Vector3.up, flatForward).normalized;
+
+        float beatHeight =
+            playerCamera.position.y + verticalOffset;
+
+        Vector3 spawnPosition =
+            playerCamera.position
+            + flatForward * spawnDistance
+            + flatRight * lane * laneDistance;
+
+        spawnPosition.y = beatHeight;
+
+        Vector3 targetPosition =
+            playerCamera.position
+            + flatForward * 0.4f
+            + flatRight * lane * laneDistance;
+
+        targetPosition.y = beatHeight;
+
+        Debug.Log("Camera Position: " + playerCamera.position);
+        Debug.Log("Spawn Position: " + spawnPosition);
+        Debug.Log("Target Position: " + targetPosition);
+
+        GameObject spawnedBeat = Instantiate(
+            beatPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
+
+        BeatObject beatObject =
+            spawnedBeat.GetComponent<BeatObject>();
+
+        if (beatObject != null)
+        {
+            beatObject.Initialize(targetPosition);
+        }
+        else
+        {
+            Debug.LogError(
+                "Das Beat-Prefab besitzt keine BeatObject-Komponente."
+            );
+        }
     }
 }
