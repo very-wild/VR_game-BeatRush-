@@ -1,11 +1,15 @@
 using UnityEngine;
 
 public class BeatObject : MonoBehaviour
-{
+{   
     [SerializeField] private float speed = 2f;
+    [SerializeField] private MeshRenderer meshRenderer;
+    [SerializeField] private Material blueMaterial;
+    [SerializeField] private Material redMaterial;
 
     private Vector3 targetPosition;
     private bool initialized;
+    private BeatType beatType;
 
     public void Initialize(Vector3 target)
     {
@@ -36,4 +40,18 @@ public class BeatObject : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    public void SetBeatType(BeatType type)
+    {
+    beatType = type;
+
+    if (meshRenderer == null)
+        return;
+
+    meshRenderer.material =
+        type == BeatType.Left
+        ? redMaterial
+        : blueMaterial;
+    }
+
 }

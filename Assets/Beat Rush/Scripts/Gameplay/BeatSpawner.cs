@@ -92,5 +92,13 @@ public class BeatSpawner : MonoBehaviour
                 "Das Beat-Prefab besitzt keine BeatObject-Komponente."
             );
         }
+
+        BeatType type =
+            Random.value < 0.5f
+            ? BeatType.Left
+            : BeatType.Right;
+
+        beatObject.SetBeatType(type);
+
     }
 }
