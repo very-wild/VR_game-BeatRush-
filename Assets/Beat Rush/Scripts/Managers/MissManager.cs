@@ -16,9 +16,15 @@ public class MissManager : MonoBehaviour
             Destroy(gameObject);
     }
 
-    public void AddMiss()
+   public void AddMiss()
     {
-        misses++;
-        Debug.Log($"Misses: {misses}");
+    misses++;
+
+    Debug.Log($"Misses: {misses}");
+
+    if (UIManager.Instance != null)
+    {
+        UIManager.Instance.UpdateUI(ScoreManager.Instance.Score, misses);
+    }
     }
 }

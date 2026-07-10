@@ -16,9 +16,15 @@ public class ScoreManager : MonoBehaviour
             Destroy(gameObject);
     }
 
-    public void AddPoint()
+   public void AddPoint()
     {
-        score++;
-        Debug.Log($"Score: {score}");
+    score++;
+
+    Debug.Log($"Score: {score}");
+
+    if (UIManager.Instance != null)
+    {
+        UIManager.Instance.UpdateUI(score, MissManager.Instance.Misses);
+    }
     }
 }
