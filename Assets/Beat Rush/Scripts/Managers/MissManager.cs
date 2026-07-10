@@ -1,0 +1,24 @@
+using UnityEngine;
+
+public class MissManager : MonoBehaviour
+{
+    public static MissManager Instance;
+
+    private int misses = 0;
+
+    public int Misses => misses;
+
+    private void Awake()
+    {
+        if (Instance == null)
+            Instance = this;
+        else
+            Destroy(gameObject);
+    }
+
+    public void AddMiss()
+    {
+        misses++;
+        Debug.Log($"Misses: {misses}");
+    }
+}

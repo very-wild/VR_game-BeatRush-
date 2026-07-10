@@ -36,8 +36,13 @@ public class BeatObject : MonoBehaviour
                 targetPosition
             ) <= 0.05f
         )
+    {
+        if (MissManager.Instance != null)
         {
-            Destroy(gameObject);
+            MissManager.Instance.AddMiss();
+        }
+
+        Destroy(gameObject);
         }
     }
 
