@@ -24,3 +24,8 @@ crashlytics-build.properties
 *.csproj
 *.unityproj
 *.tmp
+
+.utmp/
+.vscode/
+*.slnx
+BeatRush_BurstDebugInformation_DoNotShip/
