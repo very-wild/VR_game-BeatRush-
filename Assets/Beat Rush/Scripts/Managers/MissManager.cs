@@ -18,13 +18,24 @@ public class MissManager : MonoBehaviour
 
    public void AddMiss()
     {
-    misses++;
+        misses++;
 
-    Debug.Log($"Misses: {misses}");
+        Debug.Log($"Misses: {misses}");
 
-    if (UIManager.Instance != null)
-    {
-        UIManager.Instance.UpdateUI(ScoreManager.Instance.Score, misses);
-    }
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.UpdateUI(ScoreManager.Instance.Score, misses);
+        }
+
+        if (GameManager.Instance != null)
+        {
+        Debug.Log("Checking Game Over at misses: " + misses);
+        GameManager.Instance.CheckGameOver(misses);
+        }
+        else
+        {
+            Debug.LogError("GameManager.Instance ist null!");
+        }
+
     }
 }

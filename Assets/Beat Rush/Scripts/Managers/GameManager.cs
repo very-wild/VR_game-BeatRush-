@@ -2,10 +2,25 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField]
-    private bool startOnPlay = true;
+    public static GameManager Instance;
+
+    [SerializeField] private bool startOnPlay = true;
+    [SerializeField] private int maxMisses = 10;
 
     public bool IsPlaying { get; private set; }
+    public bool IsGameOver { get; private set; }
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
 
     private void Start()
     {
@@ -23,7 +38,29 @@ public class GameManager : MonoBehaviour
         }
 
         IsPlaying = true;
+        IsGameOver = false;
+
         Debug.Log("Beat Rush started.");
+    }
+
+    public void CheckGameOver(int currentMisses)
+    {
+        Debug.Log(
+            $"CheckGameOver: {currentMisses}/{maxMisses}"
+        );
+
+        if (!IsPlaying)
+        {
+            Debug.LogWarning("Spiel läuft nicht.");
+            return;
+        }
+
+        if (currentMisses < maxMisses)
+        {
+            return;
+        }
+
+        EndGame();
     }
 
     public void EndGame()
@@ -34,6 +71,8 @@ public class GameManager : MonoBehaviour
         }
 
         IsPlaying = false;
-        Debug.Log("Beat Rush ended.");
+        IsGameOver = true;
+
+        Debug.Log("GAME OVER");
     }
 }

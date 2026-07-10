@@ -24,6 +24,12 @@ public class BeatSpawner : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance != null &&
+        !GameManager.Instance.IsPlaying)
+        {
+            return;
+        }
+
         timer += Time.deltaTime;
 
         if (timer >= spawnInterval)
