@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GameManager : MonoBehaviour
 {
@@ -6,6 +7,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private bool startOnPlay = true;
     [SerializeField] private int maxMisses = 10;
+    [SerializeField] private BeatSpawner beatSpawner;
 
     public bool IsPlaying { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -24,11 +26,28 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (beatSpawner == null)
+        {
+           beatSpawner = FindAnyObjectByType<BeatSpawner>();
+        }
+
         if (startOnPlay)
         {
             StartGame();
         }
     }
+
+    private void Update()
+    {
+        if (
+            IsGameOver &&
+            Keyboard.current != null &&
+            Keyboard.current.rKey.wasPressedThisFrame
+            )
+        {
+            RestartGame();
+        }
+}
 
     public void StartGame()
     {
@@ -45,9 +64,7 @@ public class GameManager : MonoBehaviour
 
     public void CheckGameOver(int currentMisses)
     {
-        Debug.Log(
-            $"CheckGameOver: {currentMisses}/{maxMisses}"
-        );
+        Debug.Log($"CheckGameOver: {currentMisses}/{maxMisses}");
 
         if (!IsPlaying)
         {
@@ -73,6 +90,43 @@ public class GameManager : MonoBehaviour
         IsPlaying = false;
         IsGameOver = true;
 
-        Debug.Log("GAME OVER");
+        Debug.Log("GAME OVER - Drücke R für einen Neustart.");
+    }
+
+    public void RestartGame()
+    {
+        Debug.Log("Spiel wird neu gestartet.");
+
+        IsPlaying = false;
+
+        BeatObject[] existingBeats =
+            FindObjectsByType<BeatObject>();
+
+        foreach (BeatObject beat in existingBeats)
+        {
+            Destroy(beat.gameObject);
+        }
+
+        if (ScoreManager.Instance != null)
+        {
+            ScoreManager.Instance.ResetScore();
+        }
+
+        if (MissManager.Instance != null)
+        {
+            MissManager.Instance.ResetMisses();
+        }
+
+        if (beatSpawner != null)
+        {
+            beatSpawner.ResetSpawner();
+        }
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.UpdateUI(0, 0);
+        }
+
+        StartGame();
     }
 }

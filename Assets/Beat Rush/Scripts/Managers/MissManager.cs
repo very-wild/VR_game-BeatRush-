@@ -18,6 +18,12 @@ public class MissManager : MonoBehaviour
 
    public void AddMiss()
     {
+        if (GameManager.Instance != null &&
+            !GameManager.Instance.IsPlaying)
+        {
+            return;
+        } 
+        
         misses++;
 
         Debug.Log($"Misses: {misses}");
@@ -37,5 +43,11 @@ public class MissManager : MonoBehaviour
             Debug.LogError("GameManager.Instance ist null!");
         }
 
+    }
+
+    public void ResetMisses()
+    {
+    misses = 0;
+    Debug.Log("Misses zurückgesetzt.");
     }
 }

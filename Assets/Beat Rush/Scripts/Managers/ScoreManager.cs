@@ -18,13 +18,24 @@ public class ScoreManager : MonoBehaviour
 
    public void AddPoint()
     {
-    score++;
+        score++;
 
-    Debug.Log($"Score: {score}");
+        Debug.Log($"Score: {score}");
 
-    if (UIManager.Instance != null)
-    {
-        UIManager.Instance.UpdateUI(score, MissManager.Instance.Misses);
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.UpdateUI(score, MissManager.Instance.Misses);
+        }
     }
+
+    public void ResetScore()
+    {
+        score = 0;
+        Debug.Log("Score zurückgesetzt.");
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.UpdateUI(score, MissManager.Instance.Misses);
+        }
     }
 }

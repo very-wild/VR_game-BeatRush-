@@ -107,4 +107,10 @@ public class BeatSpawner : MonoBehaviour
         beatObject.SetBeatType(type);
 
     }
+
+    public void ResetSpawner()
+    {
+        timer = 0f;
+    }
+
 }
