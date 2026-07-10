@@ -59,6 +59,11 @@ public class GameManager : MonoBehaviour
         IsPlaying = true;
         IsGameOver = false;
 
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.HideGameOver();
+        }
+
         Debug.Log("Beat Rush started.");
     }
 
@@ -89,6 +94,11 @@ public class GameManager : MonoBehaviour
 
         IsPlaying = false;
         IsGameOver = true;
+
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.ShowGameOver();
+        }
 
         Debug.Log("GAME OVER - Drücke R für einen Neustart.");
     }

@@ -6,6 +6,7 @@ public class UIManager : MonoBehaviour
     public static UIManager Instance;
 
     [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private TMP_Text gameOverText;
 
     private void Awake()
     {
@@ -13,6 +14,8 @@ public class UIManager : MonoBehaviour
             Instance = this;
         else
             Destroy(gameObject);
+            
+        gameOverText.gameObject.SetActive(false);
     }
 
     public void UpdateUI(int score, int misses)
@@ -20,4 +23,15 @@ public class UIManager : MonoBehaviour
         scoreText.text =
             $"Score: {score}\nMisses: {misses}";
     }
+
+    public void ShowGameOver()
+    {
+        gameOverText.gameObject.SetActive(true);
+    }
+
+    public void HideGameOver()
+    {
+        gameOverText.gameObject.SetActive(false);
+    }
+
 }
