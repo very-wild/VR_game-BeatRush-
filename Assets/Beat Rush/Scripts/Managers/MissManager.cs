@@ -22,8 +22,13 @@ public class MissManager : MonoBehaviour
             !GameManager.Instance.IsPlaying)
         {
             return;
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMiss();
         } 
-        
+
         misses++;
 
         Debug.Log($"Misses: {misses}");

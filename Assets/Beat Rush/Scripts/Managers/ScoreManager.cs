@@ -20,6 +20,11 @@ public class ScoreManager : MonoBehaviour
     {
         score++;
 
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayHit();
+        }
+
         Debug.Log($"Score: {score}");
 
         if (UIManager.Instance != null)

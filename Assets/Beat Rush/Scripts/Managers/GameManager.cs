@@ -28,7 +28,7 @@ public class GameManager : MonoBehaviour
     {
         if (beatSpawner == null)
         {
-           beatSpawner = FindAnyObjectByType<BeatSpawner>();
+            beatSpawner = FindAnyObjectByType<BeatSpawner>();
         }
 
         if (startOnPlay)
@@ -43,11 +43,11 @@ public class GameManager : MonoBehaviour
             IsGameOver &&
             Keyboard.current != null &&
             Keyboard.current.rKey.wasPressedThisFrame
-            )
+        )
         {
             RestartGame();
         }
-}
+    }
 
     public void StartGame()
     {
@@ -62,6 +62,11 @@ public class GameManager : MonoBehaviour
         if (UIManager.Instance != null)
         {
             UIManager.Instance.HideGameOver();
+        }
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayMusic();
         }
 
         Debug.Log("Beat Rush started.");
@@ -94,6 +99,11 @@ public class GameManager : MonoBehaviour
 
         IsPlaying = false;
         IsGameOver = true;
+
+        if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.StopMusic();
+        }
 
         if (UIManager.Instance != null)
         {
