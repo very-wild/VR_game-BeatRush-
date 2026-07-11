@@ -814,7 +814,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIManager
   scoreText: {fileID: 246577024}
-  missText: {fileID: 0}
+  missText: {fileID: 1856059816}
   gameOverText: {fileID: 1709101107}
   restartText: {fileID: 381860858}
 --- !u!114 &665813978
