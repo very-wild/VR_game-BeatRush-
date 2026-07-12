@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "BeatRush.slnx"
+    "dotnet.defaultSolution": "beatrush.slnx"
 }
