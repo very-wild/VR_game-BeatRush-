@@ -1,5 +1,6 @@
 using UnityEngine;
 
+public enum CutDirection { Any, Up, Down, Left, Right }
 public class BeatObject : MonoBehaviour
 {   
     [SerializeField] private float speed = 2f;
@@ -10,8 +11,11 @@ public class BeatObject : MonoBehaviour
     private Vector3 targetPosition;
     private bool initialized;
     private BeatType beatType;
+    public BeatType Type => beatType;
     public float Speed => speed;
 
+    public CutDirection RequiredCut { get; private set; }
+    public void SetCut(CutDirection dir) => RequiredCut = dir;
     public void Initialize(Vector3 target)
     {
         targetPosition = target;
@@ -59,5 +63,11 @@ public class BeatObject : MonoBehaviour
         ? redMaterial
         : blueMaterial;
     }
+
+    public void OnHit()
+{
+    initialized = false;
+    Destroy(gameObject);
+}
 
 }

@@ -5,7 +5,9 @@ public class BeatCell
 {
     public int col;
     public int row;
-    public string type;
+    public string type; // left / right (hand)
+    public string cut;//up / down / left / right / any
+
 }
 
 [System.Serializable]

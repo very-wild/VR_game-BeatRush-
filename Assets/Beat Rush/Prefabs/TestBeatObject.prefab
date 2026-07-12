@@ -108,7 +108,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeatObject
   speed: 1.5
-  meshRenderer: {fileID: 0}
+  meshRenderer: {fileID: 7492944036322783863}
   blueMaterial: {fileID: 2100000, guid: 777a03d0982204978a98330a5e8bc9e6, type: 2}
   redMaterial: {fileID: 2100000, guid: d5ddb46d3455e4accb85468e423feaa4, type: 2}
 --- !u!54 &4151212750121456580
