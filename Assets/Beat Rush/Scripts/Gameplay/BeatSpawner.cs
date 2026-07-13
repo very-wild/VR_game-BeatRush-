@@ -1,11 +1,12 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
-using System.Collections;
 
 public class BeatSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject beatPrefab;
+    [SerializeField] private Transform playerCamera;
 
     [Header("Beat Synchronisation")]
     [SerializeField] private float bpm = 120f;
@@ -24,7 +25,8 @@ public class BeatSpawner : MonoBehaviour
     [SerializeField] private float gridBaseHeight = -0.15f;
 
     [Header("Beatmap")]
-    [SerializeField] private string beatmapFile = "LevelInstructions/beatmap.json";
+    [SerializeField]
+    private string beatmapFile = "LevelInstructions/beatmap.json";
 
     private Beatmap beatmap;
     private int noteIndex;
@@ -34,17 +36,67 @@ public class BeatSpawner : MonoBehaviour
     private double spawnInterval;
     private float travelTime;
 
+    private Vector3 fixedOrigin;
+    private Vector3 fixedForward;
+    private Vector3 fixedRight;
+    private bool playfieldInitialized;
+
     private void Start()
     {
+        if (playerCamera == null && Camera.main != null)
+        {
+            playerCamera = Camera.main.transform;
+        }
+
+        InitializeFixedPlayfield();
         CalculateTiming();
         StartCoroutine(LoadBeatmap());
     }
 
+    private void InitializeFixedPlayfield()
+    {
+        if (playerCamera == null)
+        {
+            Debug.LogError(
+                "BeatSpawner: Player Camera für die initiale Ausrichtung fehlt."
+            );
+
+            playfieldInitialized = false;
+            return;
+        }
+
+        /*
+         * Position und Blickrichtung werden beim Spielstart einmalig
+         * gespeichert. Spätere Kopfbewegungen verändern die Beat-Bahn
+         * dadurch nicht mehr.
+         */
+        fixedOrigin = playerCamera.position;
+
+        fixedForward = playerCamera.forward;
+        fixedForward.y = 0f;
+
+        if (fixedForward.sqrMagnitude < 0.001f)
+        {
+            fixedForward = Vector3.forward;
+        }
+
+        fixedForward.Normalize();
+
+        fixedRight =
+            Vector3.Cross(Vector3.up, fixedForward).normalized;
+
+        playfieldInitialized = true;
+    }
+
     private IEnumerator LoadBeatmap()
     {
-        string path = Application.streamingAssetsPath + "/" + beatmapFile;
+        string path =
+            Application.streamingAssetsPath + "/" + beatmapFile;
+
         if (!path.Contains("://"))
+        {
             path = "file://" + path;
+        }
 
         using (UnityWebRequest request = UnityWebRequest.Get(path))
         {
@@ -52,29 +104,51 @@ public class BeatSpawner : MonoBehaviour
 
             if (request.result != UnityWebRequest.Result.Success)
             {
-                Debug.LogError($"Beatmap konnte nicht geladen werden: {path} — {request.error}");
+                Debug.LogError(
+                    $"Beatmap konnte nicht geladen werden: " +
+                    $"{path} — {request.error}"
+                );
+
                 yield break;
             }
 
-            beatmap = JsonUtility.FromJson<Beatmap>(request.downloadHandler.text);
+            beatmap =
+                JsonUtility.FromJson<Beatmap>(
+                    request.downloadHandler.text
+                );
         }
 
         if (beatmap?.notes == null || beatmap.notes.Length == 0)
+        {
             Debug.LogError("Beatmap enthält keine Notes.");
+        }
     }
 
     private void Update()
     {
         if (beatmap?.notes == null || beatmap.notes.Length == 0)
+        {
             return;
+        }
 
-        if (GameManager.Instance != null && !GameManager.Instance.IsPlaying)
+        if (GameManager.Instance != null &&
+            !GameManager.Instance.IsPlaying)
+        {
             return;
+        }
 
         if (AudioManager.Instance == null)
+        {
             return;
+        }
 
-        double musicStart = AudioManager.Instance.MusicStartDspTime;
+        if (!playfieldInitialized)
+        {
+            return;
+        }
+
+        double musicStart =
+            AudioManager.Instance.MusicStartDspTime;
 
         if (musicStart != synchronizedMusicStart)
         {
@@ -87,11 +161,16 @@ public class BeatSpawner : MonoBehaviour
         {
             if (noteIndex >= beatmap.notes.Length)
             {
-                if (!beatmap.loop) return;
+                if (!beatmap.loop)
+                {
+                    return;
+                }
+
                 noteIndex = 0;
             }
 
             SpawnNote(beatmap.notes[noteIndex]);
+
             noteIndex++;
             nextSpawnDspTime += spawnInterval;
         }
@@ -99,13 +178,23 @@ public class BeatSpawner : MonoBehaviour
 
     private void SpawnNote(Note note)
     {
-        if (note.beats == null) return;
+        if (note.beats == null)
+        {
+            return;
+        }
 
         foreach (BeatCell cell in note.beats)
         {
-            if (cell.col < 0 || cell.col >= columns || cell.row < 0 || cell.row >= rows)
+            if (cell.col < 0 ||
+                cell.col >= columns ||
+                cell.row < 0 ||
+                cell.row >= rows)
             {
-                Debug.LogWarning($"Zelle ({cell.col},{cell.row}) liegt außerhalb des Rasters.");
+                Debug.LogWarning(
+                    $"Zelle ({cell.col},{cell.row}) " +
+                    "liegt außerhalb des Rasters."
+                );
+
                 continue;
             }
 
@@ -117,42 +206,41 @@ public class BeatSpawner : MonoBehaviour
     {
         if (beatPrefab == null)
         {
-            Debug.LogError("BeatmapSpawner: Beat Prefab fehlt.");
+            Debug.LogError(
+                "BeatmapSpawner: Beat Prefab fehlt."
+            );
+
             return;
         }
 
-        Vector3 flatForward = transform.forward;
-        flatForward.y = 0f;
-
-        if (flatForward.sqrMagnitude < 0.001f)
+        if (!playfieldInitialized)
         {
-            flatForward = Vector3.forward;
+            Debug.LogError(
+                "BeatSpawner: Das feste Spielfeld wurde nicht initialisiert."
+            );
+
+            return;
         }
-
-        flatForward.Normalize();
-
-        Vector3 flatRight =
-            Vector3.Cross(Vector3.up, flatForward).normalized;
 
         float lateral =
             (cell.col - (columns - 1) / 2f) * cellWidth;
 
         float height =
-            transform.position.y
+            fixedOrigin.y
             + gridBaseHeight
             + (cell.row - (rows - 1) / 2f) * cellHeight;
 
         Vector3 spawnPosition =
-            transform.position
-            + flatForward * spawnDistance
-            + flatRight * lateral;
+            fixedOrigin
+            + fixedForward * spawnDistance
+            + fixedRight * lateral;
 
         spawnPosition.y = height;
 
         Vector3 targetPosition =
-            transform.position
-            + flatForward * targetDistance
-            + flatRight * lateral;
+            fixedOrigin
+            + fixedForward * targetDistance
+            + fixedRight * lateral;
 
         targetPosition.y = height;
 
@@ -168,7 +256,8 @@ public class BeatSpawner : MonoBehaviour
         if (beatObject == null)
         {
             Debug.LogError(
-                "Das Beat-Prefab besitzt keine BeatObject-Komponente."
+                "Das Beat-Prefab besitzt keine " +
+                "BeatObject-Komponente."
             );
 
             Destroy(spawnedBeat);
@@ -176,52 +265,97 @@ public class BeatSpawner : MonoBehaviour
         }
 
         beatObject.Initialize(targetPosition);
-        beatObject.SetBeatType(ParseBeatType(cell.type));
+        beatObject.SetBeatType(
+            ParseBeatType(cell.type)
+        );
     }
 
     private BeatType ParseBeatType(string type)
     {
-        // JsonUtility serialisiert Enums als Zahlen, daher Strings im JSON
-        if (string.Equals(type, "right", System.StringComparison.OrdinalIgnoreCase))
+        /*
+         * JsonUtility serialisiert Enums als Zahlen.
+         * Deshalb werden in der JSON-Datei Strings verwendet.
+         */
+        if (string.Equals(
+                type,
+                "right",
+                System.StringComparison.OrdinalIgnoreCase
+            ))
+        {
             return BeatType.Right;
+        }
 
-        if (!string.Equals(type, "left", System.StringComparison.OrdinalIgnoreCase))
-            Debug.LogWarning($"Unbekannter Beat-Typ '{type}' — verwende Left.");
+        if (!string.Equals(
+                type,
+                "left",
+                System.StringComparison.OrdinalIgnoreCase
+            ))
+        {
+            Debug.LogWarning(
+                $"Unbekannter Beat-Typ '{type}' — verwende Left."
+            );
+        }
 
         return BeatType.Left;
     }
 
     private void CalculateTiming()
     {
-        if (bpm <= 0f) bpm = 120f;
-        beatsPerSpawn = Mathf.Max(1, beatsPerSpawn);
-        spawnInterval = (60.0 / bpm) * beatsPerSpawn;
-
-        if (beatPrefab == null) return;
-
-        BeatObject prefabBeat = beatPrefab.GetComponent<BeatObject>();
-        if (prefabBeat == null || prefabBeat.Speed <= 0f)
+        if (bpm <= 0f)
         {
-            Debug.LogError("BeatmapSpawner: BeatObject oder gültige Geschwindigkeit fehlt.");
+            bpm = 120f;
+        }
+
+        beatsPerSpawn = Mathf.Max(1, beatsPerSpawn);
+
+        spawnInterval =
+            (60.0 / bpm) * beatsPerSpawn;
+
+        if (beatPrefab == null)
+        {
             return;
         }
 
-        travelTime = Mathf.Abs(spawnDistance - targetDistance) / prefabBeat.Speed;
+        BeatObject prefabBeat =
+            beatPrefab.GetComponent<BeatObject>();
+
+        if (prefabBeat == null ||
+            prefabBeat.Speed <= 0f)
+        {
+            Debug.LogError(
+                "BeatmapSpawner: BeatObject oder " +
+                "gültige Geschwindigkeit fehlt."
+            );
+
+            return;
+        }
+
+        travelTime =
+            Mathf.Abs(spawnDistance - targetDistance)
+            / prefabBeat.Speed;
     }
 
     private void ScheduleFirstBeat()
     {
         double secondsPerBeat = 60.0 / bpm;
-        int firstBeatIndex = Mathf.CeilToInt(travelTime / (float)secondsPerBeat);
 
-        double firstHitTime = synchronizedMusicStart
-                            + beatOffsetSeconds
-                            + firstBeatIndex * secondsPerBeat;
+        int firstBeatIndex =
+            Mathf.CeilToInt(
+                travelTime / (float)secondsPerBeat
+            );
 
-        nextSpawnDspTime = firstHitTime - travelTime;
+        double firstHitTime =
+            synchronizedMusicStart
+            + beatOffsetSeconds
+            + firstBeatIndex * secondsPerBeat;
+
+        nextSpawnDspTime =
+            firstHitTime - travelTime;
 
         while (nextSpawnDspTime < AudioSettings.dspTime)
+        {
             nextSpawnDspTime += spawnInterval;
+        }
     }
 
     public void ResetSpawner()
@@ -231,46 +365,71 @@ public class BeatSpawner : MonoBehaviour
 
     private void OnDrawGizmos()
     {
-        Vector3 flatForward = transform.forward;
-        flatForward.y = 0f;
+        /*
+         * Im Edit Mode ist die einmalig gespeicherte
+         * Laufzeit-Ausrichtung noch nicht verfügbar.
+         * Deshalb zeigt die Vorschau entweder die Kamera-
+         * oder ersatzweise die Spawner-Ausrichtung.
+         */
+        Vector3 previewOrigin;
+        Vector3 previewForward;
 
-        if (flatForward.sqrMagnitude < 0.001f)
+        if (playerCamera != null)
         {
-            flatForward = Vector3.forward;
+            previewOrigin = playerCamera.position;
+            previewForward = playerCamera.forward;
+        }
+        else
+        {
+            previewOrigin = transform.position;
+            previewForward = transform.forward;
         }
 
-        flatForward.Normalize();
+        previewForward.y = 0f;
 
-        Vector3 flatRight =
-            Vector3.Cross(Vector3.up, flatForward).normalized;
+        if (previewForward.sqrMagnitude < 0.001f)
+        {
+            previewForward = Vector3.forward;
+        }
+
+        previewForward.Normalize();
+
+        Vector3 previewRight =
+            Vector3.Cross(
+                Vector3.up,
+                previewForward
+            ).normalized;
 
         for (int col = 0; col < columns; col++)
         {
             for (int row = 0; row < rows; row++)
             {
                 float lateral =
-                    (col - (columns - 1) / 2f) * cellWidth;
+                    (col - (columns - 1) / 2f)
+                    * cellWidth;
 
                 float height =
-                    transform.position.y
+                    previewOrigin.y
                     + gridBaseHeight
-                    + (row - (rows - 1) / 2f) * cellHeight;
+                    + (row - (rows - 1) / 2f)
+                    * cellHeight;
 
                 Vector3 target =
-                    transform.position
-                    + flatForward * targetDistance
-                    + flatRight * lateral;
+                    previewOrigin
+                    + previewForward * targetDistance
+                    + previewRight * lateral;
 
                 target.y = height;
 
                 Vector3 spawn =
-                    transform.position
-                    + flatForward * spawnDistance
-                    + flatRight * lateral;
+                    previewOrigin
+                    + previewForward * spawnDistance
+                    + previewRight * lateral;
 
                 spawn.y = height;
 
                 Gizmos.color = Color.cyan;
+
                 Gizmos.DrawWireCube(
                     target,
                     new Vector3(
