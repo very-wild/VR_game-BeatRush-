@@ -6,7 +6,6 @@ public class BeatSpawner : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GameObject beatPrefab;
-    [SerializeField] private Transform playerCamera;
 
     [Header("Beat Synchronisation")]
     [SerializeField] private float bpm = 120f;
@@ -37,9 +36,6 @@ public class BeatSpawner : MonoBehaviour
 
     private void Start()
     {
-        if (playerCamera == null && Camera.main != null)
-            playerCamera = Camera.main.transform;
-
         CalculateTiming();
         StartCoroutine(LoadBeatmap());
     }
@@ -119,39 +115,62 @@ public class BeatSpawner : MonoBehaviour
 
     private void SpawnBeat(BeatCell cell)
     {
-        if (beatPrefab == null || playerCamera == null)
+        if (beatPrefab == null)
         {
-            Debug.LogError("BeatmapSpawner: Beat Prefab oder Player Camera fehlt.");
+            Debug.LogError("BeatmapSpawner: Beat Prefab fehlt.");
             return;
         }
 
-        Vector3 flatForward = playerCamera.forward;
+        Vector3 flatForward = transform.forward;
         flatForward.y = 0f;
+
+        if (flatForward.sqrMagnitude < 0.001f)
+        {
+            flatForward = Vector3.forward;
+        }
+
         flatForward.Normalize();
 
-        Vector3 flatRight = Vector3.Cross(Vector3.up, flatForward).normalized;
+        Vector3 flatRight =
+            Vector3.Cross(Vector3.up, flatForward).normalized;
 
-        // Raster um die Blickachse zentrieren
-        float lateral = (cell.col - (columns - 1) / 2f) * cellWidth;
-        float height  = playerCamera.position.y + gridBaseHeight
-                        + (cell.row - (rows - 1) / 2f) * cellHeight;
+        float lateral =
+            (cell.col - (columns - 1) / 2f) * cellWidth;
 
-        Vector3 spawnPosition = playerCamera.position
-                              + flatForward * spawnDistance
-                              + flatRight * lateral;
+        float height =
+            transform.position.y
+            + gridBaseHeight
+            + (cell.row - (rows - 1) / 2f) * cellHeight;
+
+        Vector3 spawnPosition =
+            transform.position
+            + flatForward * spawnDistance
+            + flatRight * lateral;
+
         spawnPosition.y = height;
 
-        Vector3 targetPosition = playerCamera.position
-                               + flatForward * targetDistance
-                               + flatRight * lateral;
+        Vector3 targetPosition =
+            transform.position
+            + flatForward * targetDistance
+            + flatRight * lateral;
+
         targetPosition.y = height;
 
-        GameObject spawnedBeat = Instantiate(beatPrefab, spawnPosition, Quaternion.identity);
+        GameObject spawnedBeat = Instantiate(
+            beatPrefab,
+            spawnPosition,
+            Quaternion.identity
+        );
 
-        BeatObject beatObject = spawnedBeat.GetComponent<BeatObject>();
+        BeatObject beatObject =
+            spawnedBeat.GetComponent<BeatObject>();
+
         if (beatObject == null)
         {
-            Debug.LogError("Das Beat-Prefab besitzt keine BeatObject-Komponente.");
+            Debug.LogError(
+                "Das Beat-Prefab besitzt keine BeatObject-Komponente."
+            );
+
             Destroy(spawnedBeat);
             return;
         }
@@ -210,40 +229,69 @@ public class BeatSpawner : MonoBehaviour
         synchronizedMusicStart = -1;
     }
 
-void OnDrawGizmos()
+    private void OnDrawGizmos()
     {
-        Transform cam = playerCamera;
-        if (cam == null && Camera.main != null)
-            cam = Camera.main.transform;
-        if (cam == null) return;
-
-        Vector3 flatForward = cam.forward;
+        Vector3 flatForward = transform.forward;
         flatForward.y = 0f;
+
+        if (flatForward.sqrMagnitude < 0.001f)
+        {
+            flatForward = Vector3.forward;
+        }
+
         flatForward.Normalize();
-        Vector3 flatRight = Vector3.Cross(Vector3.up, flatForward).normalized;
+
+        Vector3 flatRight =
+            Vector3.Cross(Vector3.up, flatForward).normalized;
 
         for (int col = 0; col < columns; col++)
         {
             for (int row = 0; row < rows; row++)
             {
-                float lateral = (col - (columns - 1) / 2f) * cellWidth;
-                float height = cam.position.y + gridBaseHeight
-                             + (row - (rows - 1) / 2f) * cellHeight;
+                float lateral =
+                    (col - (columns - 1) / 2f) * cellWidth;
 
-                // target-plane position (where beats arrive)
-                Vector3 target = cam.position + flatForward * targetDistance + flatRight * lateral;
+                float height =
+                    transform.position.y
+                    + gridBaseHeight
+                    + (row - (rows - 1) / 2f) * cellHeight;
+
+                Vector3 target =
+                    transform.position
+                    + flatForward * targetDistance
+                    + flatRight * lateral;
+
                 target.y = height;
 
-                Vector3 spawn = cam.position + flatForward * spawnDistance + flatRight * lateral;
+                Vector3 spawn =
+                    transform.position
+                    + flatForward * spawnDistance
+                    + flatRight * lateral;
+
                 spawn.y = height;
 
                 Gizmos.color = Color.cyan;
-                Gizmos.DrawWireCube(target, new Vector3(cellWidth * 0.9f, cellHeight * 0.9f, 0.05f));
+                Gizmos.DrawWireCube(
+                    target,
+                    new Vector3(
+                        cellWidth * 0.9f,
+                        cellHeight * 0.9f,
+                        0.05f
+                    )
+                );
 
-                Gizmos.color = new Color(1f, 1f, 0f, 0.3f);
-                Gizmos.DrawWireCube(spawn, new Vector3(cellWidth * 0.9f, cellHeight * 0.9f, 0.05f));
+                Gizmos.color =
+                    new Color(1f, 1f, 0f, 0.3f);
+
+                Gizmos.DrawWireCube(
+                    spawn,
+                    new Vector3(
+                        cellWidth * 0.9f,
+                        cellHeight * 0.9f,
+                        0.05f
+                    )
+                );
             }
         }
     }
-
 }
