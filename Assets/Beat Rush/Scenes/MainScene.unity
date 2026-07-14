@@ -1240,16 +1240,16 @@ MonoBehaviour:
   coreMaterial: {fileID: 2100000, guid: cd4e837ea8f5048b090d7b8655a71608, type: 2}
   softGlowMaterial: {fileID: 2100000, guid: 6f98cc9018763442d97f931dc9fc9c30, type: 2}
   trailMaterial: {fileID: 2100000, guid: 621ee676235654cc4ba80203a91a469d, type: 2}
-  bladeWidth: 0.072
+  bladeWidth: 0.03
   coreWidth: 0.024
-  softGlowWidth: 0.096
+  softGlowWidth: 0.035
   trailTime: 0.12
   trailWidthMultiplier: 1.5
   hiltMaterial: {fileID: 2100000, guid: aad8e91bc076e4eae991010b2a7e9b56, type: 2}
   emitterMaterial: {fileID: 2100000, guid: 0d74fd5ab726f4f45899395f88e1e0a9, type: 2}
-  hiltLength: 0.28
-  hiltWidth: 0.064
-  emitterWidth: 0.088
+  hiltLength: 0.18
+  hiltWidth: 0.034
+  emitterWidth: 0.037
   emitterLength: 0.04
   endCapLength: 0.04
 --- !u!1 &1134409163
@@ -1401,13 +1401,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1512714066}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2019278127}
-  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &1512714068
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1469,7 +1469,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 0.1, y: 0.1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1625956192
 GameObject:
@@ -1529,13 +1529,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1679507455}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 576301154}
-  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!54 &1679507458
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -1582,7 +1582,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 0.1, y: 0.1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &1679507460
 MonoBehaviour:
@@ -2086,16 +2086,16 @@ MonoBehaviour:
   coreMaterial: {fileID: 2100000, guid: cd4e837ea8f5048b090d7b8655a71608, type: 2}
   softGlowMaterial: {fileID: 2100000, guid: e4eda0d676a87448785e2f6633f49eb8, type: 2}
   trailMaterial: {fileID: 2100000, guid: 87081f9674edb4a8584c6fbecf4b8c85, type: 2}
-  bladeWidth: 0.072
+  bladeWidth: 0.03
   coreWidth: 0.024
-  softGlowWidth: 0.096
+  softGlowWidth: 0.035
   trailTime: 0.12
   trailWidthMultiplier: 1.5
   hiltMaterial: {fileID: 2100000, guid: aad8e91bc076e4eae991010b2a7e9b56, type: 2}
   emitterMaterial: {fileID: 2100000, guid: 0d74fd5ab726f4f45899395f88e1e0a9, type: 2}
-  hiltLength: 0.22
-  hiltWidth: 0.05
-  emitterWidth: 0.07
+  hiltLength: 0.18
+  hiltWidth: 0.034
+  emitterWidth: 0.037
   emitterLength: 0.03
   endCapLength: 0.03
 --- !u!1 &1916226703
