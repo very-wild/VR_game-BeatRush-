@@ -144,7 +144,7 @@ Transform:
   m_GameObject: {fileID: 115876943}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.2}
+  m_LocalPosition: {x: 0, y: 0, z: 0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1240,18 +1240,18 @@ MonoBehaviour:
   coreMaterial: {fileID: 2100000, guid: cd4e837ea8f5048b090d7b8655a71608, type: 2}
   softGlowMaterial: {fileID: 2100000, guid: 6f98cc9018763442d97f931dc9fc9c30, type: 2}
   trailMaterial: {fileID: 2100000, guid: 621ee676235654cc4ba80203a91a469d, type: 2}
-  bladeWidth: 0.016
-  coreWidth: 0.006
-  softGlowWidth: 0.024
+  bladeWidth: 0.072
+  coreWidth: 0.024
+  softGlowWidth: 0.096
   trailTime: 0.12
   trailWidthMultiplier: 1.5
   hiltMaterial: {fileID: 2100000, guid: aad8e91bc076e4eae991010b2a7e9b56, type: 2}
   emitterMaterial: {fileID: 2100000, guid: 0d74fd5ab726f4f45899395f88e1e0a9, type: 2}
-  hiltLength: 0.07
-  hiltWidth: 0.016
-  emitterWidth: 0.022
-  emitterLength: 0.01
-  endCapLength: 0.01
+  hiltLength: 0.28
+  hiltWidth: 0.064
+  emitterWidth: 0.088
+  emitterLength: 0.04
+  endCapLength: 0.04
 --- !u!1 &1134409163
 GameObject:
   m_ObjectHideFlags: 0
@@ -1277,7 +1277,7 @@ Transform:
   m_GameObject: {fileID: 1134409163}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.2}
+  m_LocalPosition: {x: 0, y: 0, z: 0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1307,7 +1307,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1395804383}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.024408178, y: 0.00017035594, z: -0.009502963, w: 0.9996569}
+  m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1316,7 +1316,7 @@ Transform:
   - {fileID: 115876944}
   - {fileID: 1870182295}
   m_Father: {fileID: 576301154}
-  m_LocalEulerAnglesHint: {x: 2.797, y: -0.007, z: -1.089}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!1001 &1399977026
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1401,13 +1401,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1512714066}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 0, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2019278127}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!114 &1512714068
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1529,13 +1529,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1679507455}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 0, z: 0.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 576301154}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!54 &1679507458
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2086,18 +2086,18 @@ MonoBehaviour:
   coreMaterial: {fileID: 2100000, guid: cd4e837ea8f5048b090d7b8655a71608, type: 2}
   softGlowMaterial: {fileID: 2100000, guid: e4eda0d676a87448785e2f6633f49eb8, type: 2}
   trailMaterial: {fileID: 2100000, guid: 87081f9674edb4a8584c6fbecf4b8c85, type: 2}
-  bladeWidth: 0.016
-  coreWidth: 0.006
-  softGlowWidth: 0.024
+  bladeWidth: 0.072
+  coreWidth: 0.024
+  softGlowWidth: 0.096
   trailTime: 0.12
   trailWidthMultiplier: 1.5
   hiltMaterial: {fileID: 2100000, guid: aad8e91bc076e4eae991010b2a7e9b56, type: 2}
   emitterMaterial: {fileID: 2100000, guid: 0d74fd5ab726f4f45899395f88e1e0a9, type: 2}
-  hiltLength: 0.07
-  hiltWidth: 0.016
-  emitterWidth: 0.022
-  emitterLength: 0.01
-  endCapLength: 0.01
+  hiltLength: 0.22
+  hiltWidth: 0.05
+  emitterWidth: 0.07
+  emitterLength: 0.03
+  endCapLength: 0.03
 --- !u!1 &1916226703
 GameObject:
   m_ObjectHideFlags: 0
@@ -2153,7 +2153,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1917663140}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0.38268343, y: 0, z: 0, w: 0.92387956}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2162,7 +2162,7 @@ Transform:
   - {fileID: 1134409164}
   - {fileID: 1108890781}
   m_Father: {fileID: 2019278127}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -45, y: 0, z: 0}
 --- !u!4 &2019278127 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7917674758919744168, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
