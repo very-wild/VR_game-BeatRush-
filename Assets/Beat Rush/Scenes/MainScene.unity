@@ -623,7 +623,7 @@ Transform:
   m_GameObject: {fileID: 309663363}
   serializedVersion: 2
   m_LocalRotation: {x: 0.60876137, y: 0, z: 0, w: 0.7933534}
-  m_LocalPosition: {x: 0, y: -0.085, z: -0.319}
+  m_LocalPosition: {x: 0, y: -0.005, z: -0.021}
   m_LocalScale: {x: 0.35, y: 0.02, z: 0.35}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -967,6 +967,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4295892835532738850, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
+      propertyPath: m_Height
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 4750419573833148750, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1141,7 +1145,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8806329115733545878, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8806329115733545878, guid: 77e7c27b2c5525e4aa8cc9f99d654486, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1223,7 +1227,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &617008291
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1400,7 +1404,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.7, y: 0.7, z: 0.2}
+  m_Size: {x: 0.5, y: 0.5, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!23 &745102092
 MeshRenderer:
@@ -1468,7 +1472,7 @@ Transform:
   m_GameObject: {fileID: 745102089}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.9, z: 1.2}
+  m_LocalPosition: {x: 0, y: 1.73, z: 0.72}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2486,7 +2490,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 1.5}
+  m_AnchoredPosition: {x: 0, y: 2.22}
   m_SizeDelta: {x: 1678, y: 758}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1856059814
@@ -2657,16 +2661,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BeatSpawner
   beatPrefab: {fileID: 3728931526140571894, guid: 47ffaedd9a8f7403ab563974249845f0, type: 3}
   playerCamera: {fileID: 328087220}
-  bpm: 120
-  beatsPerSpawn: 2
+  bpm: 240
+  beatsPerSpawn: 1
   beatOffsetSeconds: 0
-  spawnDistance: 5
-  targetDistance: -3
+  spawnDistance: 6
+  targetDistance: -0.5
   columns: 5
   rows: 3
   cellWidth: 0.5
   cellHeight: 0.5
-  gridBaseHeight: -0.1
+  gridBaseHeight: -1
   beatmapFile: LevelInstructions/beatmap.json
 --- !u!4 &1860855673
 Transform:
@@ -3126,6 +3130,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CubeFragment
       objectReference: {fileID: 0}
+    - target: {fileID: 6533912695709042722, guid: ae3638d03a3af47cc9fa624f41d3a9c3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3394,6 +3402,10 @@ PrefabInstance:
     - target: {fileID: 4253898332001523165, guid: 995ff44754a3d4a2490e18dd63aa7e15, type: 3}
       propertyPath: m_Name
       value: HitEffect
+      objectReference: {fileID: 0}
+    - target: {fileID: 4253898332001523165, guid: 995ff44754a3d4a2490e18dd63aa7e15, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8170584602680554743, guid: 995ff44754a3d4a2490e18dd63aa7e15, type: 3}
       propertyPath: m_LocalPosition.x

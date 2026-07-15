@@ -126,7 +126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6455377a5c8444136813435e23af8411, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BeatObject
-  speed: 1.5
+  speed: 5
   meshRenderer: {fileID: 7492944036322783863}
   blueMaterial: {fileID: 2100000, guid: 777a03d0982204978a98330a5e8bc9e6, type: 2}
   redMaterial: {fileID: 2100000, guid: d5ddb46d3455e4accb85468e423feaa4, type: 2}
