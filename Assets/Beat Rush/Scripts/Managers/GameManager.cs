@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private bool startOnPlay = true;
     [SerializeField] private int maxMisses = 10;
     [SerializeField] private BeatSpawner beatSpawner;
+    [SerializeField] private GameObject restartTarget;
 
     public bool IsPlaying { get; private set; }
     public bool IsGameOver { get; private set; }
@@ -31,6 +32,11 @@ public class GameManager : MonoBehaviour
             beatSpawner = FindAnyObjectByType<BeatSpawner>();
         }
 
+        if (restartTarget != null)
+        {
+            restartTarget.SetActive(false);
+        }
+
         if (startOnPlay)
         {
             StartGame();
@@ -39,6 +45,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        // Editor-Fallback
         if (
             IsGameOver &&
             Keyboard.current != null &&
@@ -59,6 +66,11 @@ public class GameManager : MonoBehaviour
         IsPlaying = true;
         IsGameOver = false;
 
+        if (restartTarget != null)
+        {
+            restartTarget.SetActive(false);
+        }
+
         if (UIManager.Instance != null)
         {
             UIManager.Instance.HideGameOver();
@@ -70,6 +82,7 @@ public class GameManager : MonoBehaviour
         }
 
         Debug.Log("Beat Rush started.");
+        CancelInvoke(nameof(ShowRestartTarget));
     }
 
     public void CheckGameOver(int currentMisses)
@@ -110,14 +123,30 @@ public class GameManager : MonoBehaviour
             UIManager.Instance.ShowGameOver();
         }
 
-        Debug.Log("GAME OVER - Drücke R für einen Neustart.");
+        if (restartTarget != null)
+        {
+            Invoke(nameof(ShowRestartTarget), 1.5f);
+        }
+
+        Debug.Log("GAME OVER - Slice the restart target.");
     }
 
     public void RestartGame()
     {
+        if (!IsGameOver)
+        {
+            return;
+        }
+
         Debug.Log("Spiel wird neu gestartet.");
 
         IsPlaying = false;
+        IsGameOver = false;
+
+        if (restartTarget != null)
+        {
+            restartTarget.SetActive(false);
+        }
 
         BeatObject[] existingBeats =
             FindObjectsByType<BeatObject>();
@@ -149,4 +178,13 @@ public class GameManager : MonoBehaviour
 
         StartGame();
     }
+
+    private void ShowRestartTarget()
+    {
+        if (IsGameOver && restartTarget != null)
+        {
+            restartTarget.SetActive(true);
+        }
+    }
+
 }
