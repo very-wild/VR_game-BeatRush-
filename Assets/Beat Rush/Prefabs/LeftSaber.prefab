@@ -150,7 +150,7 @@ MonoBehaviour:
   coreWidth: 0.024
   softGlowWidth: 0.035
   trailTime: 0.12
-  trailWidthMultiplier: 1.5
+  trailBladeCoverage: 1
   hiltMaterial: {fileID: 2100000, guid: aad8e91bc076e4eae991010b2a7e9b56, type: 2}
   emitterMaterial: {fileID: 2100000, guid: 0d74fd5ab726f4f45899395f88e1e0a9, type: 2}
   hiltLength: 0.18
