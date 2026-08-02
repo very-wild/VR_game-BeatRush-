@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SaberBladeVisual : MonoBehaviour
@@ -19,7 +20,7 @@ public class SaberBladeVisual : MonoBehaviour
 
     [Header("Trail")]
     [SerializeField] private float trailTime = 0.12f;
-    [SerializeField] private float trailWidthMultiplier = 1.5f;
+    [SerializeField] private float trailBladeCoverage = 1f;
 
     [Header("Hilt Materials")]
     [SerializeField] private Material hiltMaterial;
@@ -41,7 +42,28 @@ public class SaberBladeVisual : MonoBehaviour
     private GameObject endCap;
 
     private GameObject trailObject;
-    private TrailRenderer trailRenderer;
+    private Mesh trailMesh;
+    private MeshRenderer trailMeshRenderer;
+    private readonly List<TrailSample> trailSamples =
+        new List<TrailSample>();
+
+    private struct TrailSample
+    {
+        public readonly Vector3 BasePosition;
+        public readonly Vector3 TipPosition;
+        public readonly float Time;
+
+        public TrailSample(
+            Vector3 basePosition,
+            Vector3 tipPosition,
+            float time
+        )
+        {
+            BasePosition = basePosition;
+            TipPosition = tipPosition;
+            Time = time;
+        }
+    }
 
     private void Start()
     {
@@ -131,37 +153,34 @@ public class SaberBladeVisual : MonoBehaviour
         );
 
         trailObject.transform.SetParent(null);
+        trailObject.transform.SetPositionAndRotation(
+            Vector3.zero,
+            Quaternion.identity
+        );
 
-        trailRenderer =
-            trailObject.AddComponent<TrailRenderer>();
+        trailMesh = new Mesh
+        {
+            name = $"{gameObject.name}_TrailMesh"
+        };
 
-        trailRenderer.time = trailTime;
-        trailRenderer.minVertexDistance = 0.01f;
+        trailMesh.MarkDynamic();
 
-        trailRenderer.startWidth =
-            bladeWidth * trailWidthMultiplier;
+        MeshFilter trailMeshFilter =
+            trailObject.AddComponent<MeshFilter>();
 
-        trailRenderer.endWidth = 0f;
+        trailMeshFilter.sharedMesh = trailMesh;
 
-        trailRenderer.numCapVertices = 4;
-        trailRenderer.numCornerVertices = 4;
+        trailMeshRenderer =
+            trailObject.AddComponent<MeshRenderer>();
 
-        trailRenderer.alignment =
-            LineAlignment.View;
-
-        trailRenderer.textureMode =
-            LineTextureMode.Stretch;
-
-        trailRenderer.shadowCastingMode =
+        trailMeshRenderer.shadowCastingMode =
             UnityEngine.Rendering.ShadowCastingMode.Off;
 
-        trailRenderer.receiveShadows = false;
-        trailRenderer.autodestruct = false;
-        trailRenderer.emitting = true;
+        trailMeshRenderer.receiveShadows = false;
 
         if (trailMaterial != null)
         {
-            trailRenderer.material = trailMaterial;
+            trailMeshRenderer.material = trailMaterial;
         }
     }
 
@@ -190,11 +209,7 @@ public class SaberBladeVisual : MonoBehaviour
         if (bladeLength <= Mathf.Epsilon)
         {
             SetVisualVisibility(false);
-
-            if (trailRenderer != null)
-            {
-                trailRenderer.emitting = false;
-            }
+            SetTrailEmitting(false);
 
             return;
         }
@@ -271,10 +286,171 @@ public class SaberBladeVisual : MonoBehaviour
             endCapLength
         );
 
-        if (trailObject != null && trailRenderer != null)
+        UpdateTrail(
+            basePosition,
+            tipPosition,
+            forward,
+            bladeLength
+        );
+    }
+
+    private void UpdateTrail(
+        Vector3 basePosition,
+        Vector3 tipPosition,
+        Vector3 forward,
+        float bladeLength
+    )
+    {
+        if (trailMesh == null)
         {
-            trailObject.transform.position = tipPosition;
-            trailRenderer.emitting = true;
+            return;
+        }
+
+        float now = Time.time;
+        float coverage = Mathf.Clamp01(trailBladeCoverage);
+
+        Vector3 bladeCenter =
+            (basePosition + tipPosition) * 0.5f;
+
+        Vector3 coveredBase =
+            bladeCenter - forward * (bladeLength * coverage * 0.5f);
+
+        Vector3 coveredTip =
+            bladeCenter + forward * (bladeLength * coverage * 0.5f);
+
+        trailSamples.Add(
+            new TrailSample(
+                coveredBase,
+                coveredTip,
+                now
+            )
+        );
+
+        float safeTrailTime =
+            Mathf.Max(0.001f, trailTime);
+
+        while (
+            trailSamples.Count > 0 &&
+            now - trailSamples[0].Time > safeTrailTime
+        )
+        {
+            trailSamples.RemoveAt(0);
+        }
+
+        if (trailMeshRenderer != null)
+        {
+            trailMeshRenderer.enabled = true;
+        }
+
+        RebuildTrailMesh(now);
+    }
+
+    private void SetTrailEmitting(bool emitting)
+    {
+        if (trailMeshRenderer != null)
+        {
+            trailMeshRenderer.enabled = emitting;
+        }
+
+        if (!emitting)
+        {
+            ClearTrail();
+        }
+    }
+
+    private void RebuildTrailMesh(float now)
+    {
+        if (trailMesh == null)
+        {
+            return;
+        }
+
+        int sampleCount = trailSamples.Count;
+
+        if (sampleCount < 2)
+        {
+            trailMesh.Clear();
+            return;
+        }
+
+        Vector3[] vertices =
+            new Vector3[sampleCount * 2];
+
+        Vector2[] uvs =
+            new Vector2[sampleCount * 2];
+
+        Color[] colors =
+            new Color[sampleCount * 2];
+
+        int[] triangles =
+            new int[(sampleCount - 1) * 12];
+
+        for (int i = 0; i < sampleCount; i++)
+        {
+            TrailSample sample = trailSamples[i];
+            float trailT = (float)i / (sampleCount - 1);
+            float safeTrailTime =
+                Mathf.Max(0.001f, trailTime);
+
+            float age =
+                Mathf.Clamp01((now - sample.Time) / safeTrailTime);
+            float alpha = 1f - age;
+
+            int vertexIndex = i * 2;
+
+            vertices[vertexIndex] = sample.BasePosition;
+            vertices[vertexIndex + 1] = sample.TipPosition;
+
+            uvs[vertexIndex] = new Vector2(trailT, 0f);
+            uvs[vertexIndex + 1] = new Vector2(trailT, 1f);
+
+            Color color = new Color(1f, 1f, 1f, alpha);
+
+            colors[vertexIndex] = color;
+            colors[vertexIndex + 1] = color;
+        }
+
+        int triangleIndex = 0;
+
+        for (int i = 0; i < sampleCount - 1; i++)
+        {
+            int a = i * 2;
+            int b = a + 1;
+            int c = a + 2;
+            int d = a + 3;
+
+            triangles[triangleIndex++] = a;
+            triangles[triangleIndex++] = c;
+            triangles[triangleIndex++] = b;
+
+            triangles[triangleIndex++] = b;
+            triangles[triangleIndex++] = c;
+            triangles[triangleIndex++] = d;
+
+            triangles[triangleIndex++] = a;
+            triangles[triangleIndex++] = b;
+            triangles[triangleIndex++] = c;
+
+            triangles[triangleIndex++] = b;
+            triangles[triangleIndex++] = d;
+            triangles[triangleIndex++] = c;
+        }
+
+        trailMesh.Clear();
+        trailMesh.vertices = vertices;
+        trailMesh.uv = uvs;
+        trailMesh.colors = colors;
+        trailMesh.triangles = triangles;
+        trailMesh.RecalculateBounds();
+    }
+
+    private void ClearTrail()
+    {
+        trailSamples.Clear();
+
+        if (trailMesh != null)
+        {
+            trailMesh.Clear();
         }
     }
 
@@ -312,11 +488,8 @@ public class SaberBladeVisual : MonoBehaviour
 
     private void OnDisable()
     {
-        if (trailRenderer != null)
-        {
-            trailRenderer.Clear();
-            trailRenderer.emitting = false;
-        }
+        ClearTrail();
+        SetTrailEmitting(false);
     }
 
     private void OnDestroy()
@@ -332,6 +505,11 @@ public class SaberBladeVisual : MonoBehaviour
         if (trailObject != null)
         {
             Destroy(trailObject);
+        }
+
+        if (trailMesh != null)
+        {
+            Destroy(trailMesh);
         }
     }
 
