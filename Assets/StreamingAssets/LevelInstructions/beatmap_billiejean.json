@@ -1,0 +1,41 @@
+{
+  "loop": true,
+  "notes": [
+    { "beats": [ {"col": 2, "row": 1, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 2, "row": 1, "type": "right"} ] },
+    { "beats": [ ] },
+
+    { "beats": [ {"col": 2, "row": 1, "action": "grabThrow", "hand": "right", "grabWindowBeats": 2, "throwWindowBeats": 4, "scoreValue": 3} ] },
+    { "beats": [ ] }, { "beats": [ ] }, { "beats": [ ] }, { "beats": [ ] }, { "beats": [ ] },
+    { "beats": [ {"col": 2, "row": 1, "action": "grabThrow", "hand": "left", "grabWindowBeats": 2, "throwWindowBeats": 4, "scoreValue": 3} ] },
+    { "beats": [ ] }, { "beats": [ ] }, { "beats": [ ] }, { "beats": [ ] }, { "beats": [ ] },
+
+    { "beats": [ {"col": 1, "row": 1, "type": "left"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 3, "row": 1, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 2, "row": 1, "type": "left"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 2, "row": 1, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 1, "row": 0, "type": "left"}, {"col": 3, "row": 0, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 1, "row": 0, "type": "left"}, {"col": 3, "row": 0, "type": "right"} ] },
+    { "beats": [ ] },
+
+    { "beats": [ {"col": 1, "row": 1, "type": "left"} ] },
+    { "beats": [ {"col": 3, "row": 1, "type": "right"} ] },
+    { "beats": [ {"col": 1, "row": 1, "type": "left"} ] },
+    { "beats": [ {"col": 3, "row": 1, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 2, "row": 2, "type": "left"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 2, "row": 2, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 1, "row": 2, "type": "left"}, {"col": 3, "row": 2, "type": "right"} ] },
+    { "beats": [ ] },
+    { "beats": [ {"col": 1, "row": 2, "type": "left"}, {"col": 3, "row": 2, "type": "right"} ] },
+    { "beats": [ ] }
+  ]
+}

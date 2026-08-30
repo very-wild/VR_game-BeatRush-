@@ -1,0 +1,47 @@
+{
+  "loop": true,
+  "notes": [
+    { "beats": [
+      {
+        "col": 2,
+        "row": 1,
+        "action": "grabThrow",
+        "hand": "any",
+        "grabWindowBeats": 2,
+        "throwWindowBeats": 4,
+        "scoreValue": 2
+      }
+    ] },
+    { "beats": [] },
+    { "beats": [] },
+    { "beats": [] },
+    { "beats": [] },
+    { "beats": [
+      { "col": 1, "row": 1, "action": "slice", "type": "left" }
+    ] },
+    { "beats": [] },
+    { "beats": [
+      { "col": 3, "row": 1, "action": "slice", "type": "right" }
+    ] },
+    { "beats": [] },
+    { "beats": [
+      {
+        "col": 2,
+        "row": 2,
+        "action": "grabThrow",
+        "hand": "left",
+        "grabWindowBeats": 2,
+        "throwWindowBeats": 4,
+        "scoreValue": 2
+      }
+    ] },
+    { "beats": [] },
+    { "beats": [] },
+    { "beats": [] },
+    { "beats": [] },
+    { "beats": [
+      { "col": 3, "row": 0, "action": "slice", "type": "right" }
+    ] },
+    { "beats": [] }
+  ]
+}

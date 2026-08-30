@@ -35,7 +35,11 @@ public class MissManager : MonoBehaviour
 
         if (UIManager.Instance != null)
         {
-            UIManager.Instance.UpdateUI(ScoreManager.Instance.Score, misses);
+            int score = ScoreManager.Instance != null
+                ? ScoreManager.Instance.Score
+                : 0;
+
+            UIManager.Instance.UpdateUI(score, misses);
         }
 
         if (GameManager.Instance != null)

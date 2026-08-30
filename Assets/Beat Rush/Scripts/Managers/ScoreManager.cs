@@ -16,9 +16,25 @@ public class ScoreManager : MonoBehaviour
             Destroy(gameObject);
     }
 
-   public void AddPoint()
+    public void AddPoint()
     {
-        score++;
+        AddPoints(1);
+    }
+
+    public void AddPoints(int amount)
+    {
+        if (amount <= 0)
+        {
+            return;
+        }
+
+        if (GameManager.Instance != null &&
+            !GameManager.Instance.IsPlaying)
+        {
+            return;
+        }
+
+        score += amount;
 
         if (AudioManager.Instance != null)
         {
@@ -29,7 +45,11 @@ public class ScoreManager : MonoBehaviour
 
         if (UIManager.Instance != null)
         {
-            UIManager.Instance.UpdateUI(score, MissManager.Instance.Misses);
+            int misses = MissManager.Instance != null
+                ? MissManager.Instance.Misses
+                : 0;
+
+            UIManager.Instance.UpdateUI(score, misses);
         }
     }
 
@@ -40,7 +60,11 @@ public class ScoreManager : MonoBehaviour
 
         if (UIManager.Instance != null)
         {
-            UIManager.Instance.UpdateUI(score, MissManager.Instance.Misses);
+            int misses = MissManager.Instance != null
+                ? MissManager.Instance.Misses
+                : 0;
+
+            UIManager.Instance.UpdateUI(score, misses);
         }
     }
 }

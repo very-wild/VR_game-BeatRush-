@@ -113,6 +113,8 @@ public class GameManager : MonoBehaviour
         IsPlaying = false;
         IsGameOver = true;
 
+        ClearActiveGameplayObjects();
+
         if (AudioManager.Instance != null)
         {
             AudioManager.Instance.StopMusic();
@@ -148,13 +150,7 @@ public class GameManager : MonoBehaviour
             restartTarget.SetActive(false);
         }
 
-        BeatObject[] existingBeats =
-            FindObjectsByType<BeatObject>();
-
-        foreach (BeatObject beat in existingBeats)
-        {
-            Destroy(beat.gameObject);
-        }
+        ClearActiveGameplayObjects();
 
         if (ScoreManager.Instance != null)
         {
@@ -184,6 +180,24 @@ public class GameManager : MonoBehaviour
         if (IsGameOver && restartTarget != null)
         {
             restartTarget.SetActive(true);
+        }
+    }
+    private void ClearActiveGameplayObjects()
+    {
+        BeatObject[] existingBeats =
+            FindObjectsByType<BeatObject>(FindObjectsSortMode.None);
+
+        foreach (BeatObject beat in existingBeats)
+        {
+            Destroy(beat.gameObject);
+        }
+
+        GrabThrowObject[] existingGrabObjects =
+            FindObjectsByType<GrabThrowObject>(FindObjectsSortMode.None);
+
+        foreach (GrabThrowObject grabObject in existingGrabObjects)
+        {
+            grabObject.CancelWithoutPenalty();
         }
     }
 

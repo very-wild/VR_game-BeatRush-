@@ -31,3 +31,6 @@ crashlytics-build.properties
 BeatRush_BurstDebugInformation_DoNotShip/
 *_BurstDebugInformation_DoNotShip/
 *_BackUpThisFolder_ButDontShipItWithYourGame/
+
+.DS_Store
+**/.DS_Store

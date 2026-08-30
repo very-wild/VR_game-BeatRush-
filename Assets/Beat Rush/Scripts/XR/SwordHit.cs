@@ -8,6 +8,12 @@ public class SwordHit : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        if (GameManager.Instance != null &&
+            !GameManager.Instance.IsPlaying)
+        {
+            return;
+        }
+
         if (!other.CompareTag("Beat"))
             return;
 

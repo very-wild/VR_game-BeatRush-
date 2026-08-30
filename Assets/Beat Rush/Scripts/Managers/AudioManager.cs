@@ -27,6 +27,14 @@ public class AudioManager : MonoBehaviour
         }
     }
 
+    public void SetActiveSong(AudioClip clip)
+    {
+        if (clip != null)
+        {
+            backgroundMusic = clip;
+        }
+    }
+
     public void PlayMusic()
     {
         if (musicSource == null || backgroundMusic == null)
@@ -39,7 +47,6 @@ public class AudioManager : MonoBehaviour
         musicSource.clip = backgroundMusic;
         musicSource.loop = true;
 
-        // Kleiner Vorlauf für eine präzise geplante Wiedergabe
         MusicStartDspTime = AudioSettings.dspTime + 0.1;
         musicSource.PlayScheduled(MusicStartDspTime);
     }
