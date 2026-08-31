@@ -82,6 +82,12 @@ public class GameManager : MonoBehaviour
         }
 
         Debug.Log("Beat Rush started.");
+
+        if (MenuManager.Instance != null)
+        {
+            MenuManager.Instance.HideAllPanels();
+        }
+
         CancelInvoke(nameof(ShowRestartTarget));
     }
 

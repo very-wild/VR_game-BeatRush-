@@ -34,3 +34,5 @@ BeatRush_BurstDebugInformation_DoNotShip/
 
 .DS_Store
 **/.DS_Store
+
+.vscode/settings.json

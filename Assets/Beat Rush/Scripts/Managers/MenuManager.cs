@@ -63,6 +63,22 @@ public class MenuManager : MonoBehaviour
         SetActive(hardTarget, false);
     }
 
+    public void HideAllPanels()
+    {
+        SetActive(mainMenuPanel, false);
+        SetActive(playTarget, false);
+
+        SetActive(songSelectPanel, false);
+        SetActive(songATarget, false);
+        SetActive(songBTarget, false);
+
+        SetActive(difficultySelectPanel, false);
+        SetActive(easyTarget, false);
+        SetActive(mediumTarget, false);
+        SetActive(hardTarget, false);
+    }
+
+
     public void OnPlaySliced()
     {
         Debug.Log("MenuManager: Play ausgewählt, zeige Song-Auswahl.");
